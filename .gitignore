@@ -1,0 +1,45 @@
+# Godot specific
+.godot/
+.project.godot
+build/
+export_presets.cfg.bak
+
+# Assets pesados (não commitar - usar Git LFS ou download separado)
+assets/sprites/
+assets/audio/
+assets/fonts/
+assets/data/
+!assets/data/*.tres
+
+# Assets extraídos (muito grandes)
+assets_v2/
+assets_v3/
+
+# Logs
+extraction.log
+*.log
+
+# Keystores (SEGREDO - nunca commitar!)
+keystore/
+*.keystore
+*.jks
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary
+*.tmp
+*.temp
+temp/

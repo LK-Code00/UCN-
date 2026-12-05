@@ -1,0 +1,103 @@
+[gd_scene load_steps=3 format=3 uid://b8k9m2n1p3qd]
+
+[ext_resource type="Script" path="res://src/scenes/custom_night_setup.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="2"]
+
+[node name="CustomNightSetup" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/menu/custom_night_background.png")
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Title" type="Label" parent="."]
+text = "CUSTOM NIGHT"
+position = Vector2(640, 40)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+
+[node name="Subtitle" type="Label" parent="."]
+text = "Configure your challenge"
+position = Vector2(640, 80)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+add_theme_color_override("font_color", Color(0.8, 0.8, 0.8, 1))
+
+[node name="TotalDifficulty" type="Label" parent="."]
+text = "Total Difficulty: 0/20"
+position = Vector2(640, 110)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+add_theme_color_override("font_color", Color(1, 1, 0, 1))
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+position = Vector2(50, 150)
+size = Vector2(1180, 450)
+z_index = 10
+
+[node name="CharacterGrid" type="GridContainer" parent="ScrollContainer"]
+columns = 5
+cell_size = Vector2(220, 220)
+
+[node name="BottomBar" type="HBoxContainer" parent="."]
+position = Vector2(50, 620)
+size = Vector2(1180, 80)
+z_index = 10
+
+[node name="PresetsLabel" type="Label" parent="BottomBar"]
+text = "PRESETS:"
+theme_override_font_sizes/font_size = 18
+custom_minimum_size = Vector2(100, 40)
+
+[node name="PresetButtons" type="HBoxContainer" parent="BottomBar"]
+size_flags_horizontal = 3
+
+[node name="BtnGoldenFreddy" type="TextureButton" parent="BottomBar/PresetButtons"]
+text = "GOLDEN FREDDY"
+custom_minimum_size = Vector2(180, 50)
+theme_override_font_sizes/font_size = 16
+
+[node name="Btn10_20" type="TextureButton" parent="BottomBar/PresetButtons"]
+text = "10/20 MODE"
+custom_minimum_size = Vector2(180, 50)
+theme_override_font_sizes/font_size = 16
+
+[node name="BtnAll20" type="TextureButton" parent="BottomBar/PresetButtons"]
+text = "ALL 20"
+custom_minimum_size = Vector2(180, 50)
+theme_override_font_sizes/font_size = 16
+
+[node name="BtnRandom" type="TextureButton" parent="BottomBar/PresetButtons"]
+text = "RANDOM"
+custom_minimum_size = Vector2(180, 50)
+theme_override_font_sizes/font_size = 16
+
+[node name="BtnClear" type="TextureButton" parent="BottomBar/PresetButtons"]
+text = "CLEAR"
+custom_minimum_size = Vector2(180, 50)
+theme_override_font_sizes/font_size = 16
+
+[node name="ActionButtons" type="HBoxContainer" parent="."]
+position = Vector2(50, 620)
+size = Vector2(1180, 80)
+z_index = 10
+
+[node name="BtnBack" type="TextureButton" parent="ActionButtons"]
+text = "BACK"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="BtnStart" type="TextureButton" parent="ActionButtons"]
+text = "START NIGHT"
+custom_minimum_size = Vector2(200, 60)
+theme_override_font_sizes/font_size = 28
+self_modulate = Color(0.2, 1, 0.2, 1)
+position = Vector2(980, 0)
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("2")

@@ -1,0 +1,69 @@
+[gd_scene load_steps=3 format=3 uid://b8k9m2n1p3q7]
+
+[ext_resource type="Script" path="res://src/scenes/character_select.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="2"]
+
+[node name="CharacterSelect" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/menu/select_background.png")
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Title" type="Label" parent="."]
+text = "SELECT CHARACTERS"
+position = Vector2(640, 50)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+position = Vector2(50, 100)
+size = Vector2(1180, 500)
+z_index = 10
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CharacterGrid" type="GridContainer" parent="ScrollContainer"]
+columns = 5
+cell_size = Vector2(220, 220)
+
+[node name="BottomBar" type="HBoxContainer" parent="."]
+position = Vector2(50, 620)
+size = Vector2(1180, 80)
+z_index = 10
+
+[node name="DifficultyLabel" type="Label" parent="BottomBar"]
+text = "Total Difficulty: 0/20"
+theme_override_font_sizes/font_size = 24
+
+[node name="BtnPresets" type="MenuButton" parent="BottomBar"]
+text = "PRESETS"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="BtnRandom" type="TextureButton" parent="BottomBar"]
+text = "RANDOM"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="BtnClear" type="TextureButton" parent="BottomBar"]
+text = "CLEAR ALL"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="BtnStart" type="TextureButton" parent="BottomBar"]
+text = "START NIGHT"
+custom_minimum_size = Vector2(200, 60)
+theme_override_font_sizes/font_size = 28
+self_modulate = Color(0.2, 1, 0.2, 1)
+
+[node name="BtnBack" type="TextureButton" parent="BottomBar"]
+text = "BACK"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("2")

@@ -1,0 +1,245 @@
+name: Build Android APK/AAB
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - debug
+          - release
+          - both
+
+env:
+  GODOT_VERSION: "4.3"
+  PROJECT_NAME: "UCN_Plus"
+  EXPORT_NAME: "Android Release"
+
+jobs:
+  # Job 1: Validar código e estrutura
+  validate:
+    name: Validate Code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate GDScript syntax
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install gdtoolkit for linting
+        run: pip install gdtoolkit
+      
+      - name: Lint GDScript files
+        run: |
+          find src -name "*.gd" -exec gdlint {} \;
+          find src -name "*.gd" -exec gdformat --check {} \;
+
+      - name: Verify project structure
+        run: python3 tools/verify_project.py
+
+      - name: Check required files
+        run: |
+          test -f project.godot
+          test -f export_presets.cfg
+          test -f assets/data/animatronics.tres
+          test -f assets/data/camera_maps.tres
+          test -f assets/data/shop.tres
+          test -f assets/data/achievements.tres
+          test -f assets/data/endings.tres
+
+  # Job 2: Build Debug APK
+  build-debug:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name != 'release' || github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == 'both'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: firebelley/godot-export@v5
+        with:
+          godot_version: ${{ env.GODOT_VERSION }}
+          relative_project_path: ./
+
+      - name: Download export templates
+        run: |
+          mkdir -p templates
+          wget -q "https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz" -O templates/export_templates.tpz
+          unzip -q templates/export_templates.tpz -d templates/
+          ls -la templates/
+
+      - name: Build Debug APK
+        run: |
+          mkdir -p build
+          godot --headless --export-debug "Android Debug" build/${{ env.PROJECT_NAME }}_Debug.apk
+          ls -la build/
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: build/*_Debug.apk
+          retention-days: 30
+
+  # Job 3: Build Release APK/AAB
+  build-release:
+    name: Build Release APK & AAB
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name == 'release' || github.event.inputs.build_type == 'release' || github.event.inputs.build_type == 'both'
+    permissions:
+      contents: write  # Para criar release
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: firebelley/godot-export@v5
+        with:
+          godot_version: ${{ env.GODOT_VERSION }}
+          relative_project_path: ./
+
+      - name: Download export templates
+        run: |
+          mkdir -p templates
+          wget -q "https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz" -O templates/export_templates.tpz
+          unzip -q templates/export_templates.tpz -d templates/
+
+      - name: Setup Keystore
+        id: keystore
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore/release.keystore
+            echo "keystore_path=keystore/release.keystore" >> $GITHUB_OUTPUT
+            echo "keystore_alias=${{ secrets.KEYSTORE_ALIAS }}" >> $GITHUB_OUTPUT
+            echo "store_password=${{ secrets.KEYSTORE_STORE_PASSWORD }}" >> $GITHUB_OUTPUT
+            echo "key_password=${{ secrets.KEYSTORE_KEY_PASSWORD }}" >> $GITHUB_OUTPUT
+          else
+            echo "No keystore secrets configured, building unsigned"
+            echo "keystore_path=" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Configure export preset with keystore
+        if: steps.keystore.outputs.keystore_path != ''
+        run: |
+          # Atualizar export_presets.cfg com keystore
+          sed -i 's|keystore/release.keystore|keystore/release.keystore|g' export_presets.cfg
+          # As senhas serão passadas via variáveis de ambiente no export
+
+      - name: Build Release AAB (Play Store)
+        env:
+          GODOT_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+          GODOT_KEYSTORE_ALIAS: ${{ steps.keystore.outputs.keystore_alias }}
+          GODOT_KEYSTORE_STORE_PASSWORD: ${{ steps.keystore.outputs.store_password }}
+          GODOT_KEYSTORE_KEY_PASSWORD: ${{ steps.keystore.outputs.key_password }}
+        run: |
+          mkdir -p build
+          godot --headless --export-release "Android Release" build/${{ env.PROJECT_NAME }}_Release.aab
+          ls -la build/
+
+      - name: Build Release APK (Sideload)
+        env:
+          GODOT_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+          GODOT_KEYSTORE_ALIAS: ${{ steps.keystore.outputs.keystore_alias }}
+          GODOT_KEYSTORE_STORE_PASSWORD: ${{ steps.keystore.outputs.store_password }}
+          GODOT_KEYSTORE_KEY_PASSWORD: ${{ steps.keystore.outputs.key_password }}
+        run: |
+          godot --headless --export-release "Android Release APK" build/${{ env.PROJECT_NAME }}_Release.apk
+          ls -la build/
+
+      - name: Verify APK/AAB
+        run: |
+          # Verificar se arquivos existem
+          test -f build/${{ env.PROJECT_NAME }}_Release.aab
+          test -f build/${{ env.PROJECT_NAME }}_Release.apk
+          
+          # Verificar tamanho
+          AAB_SIZE=$(stat -c%s "build/${{ env.PROJECT_NAME }}_Release.aab")
+          APK_SIZE=$(stat -c%s "build/${{ env.PROJECT_NAME }}_Release.apk")
+          
+          echo "AAB Size: $((AAB_SIZE / 1024 / 1024)) MB"
+          echo "APK Size: $((APK_SIZE / 1024 / 1024)) MB"
+          
+          # Verificar assinatura se keystore configurado
+          if [ -n "${{ steps.keystore.outputs.keystore_path }}" ]; then
+            apksigner verify --print-certs build/${{ env.PROJECT_NAME }}_Release.apk
+          fi
+
+      - name: Create Release (se tag)
+        if: github.event_name == 'release' && github.event.action == 'published'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            build/${{ env.PROJECT_NAME }}_Release.apk
+            build/${{ env.PROJECT_NAME }}_Release.aab
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: |
+            build/${{ env.PROJECT_NAME }}_Release.apk
+            build/${{ env.PROJECT_NAME }}_Release.aab
+          retention-days: 90
+
+  # Job 4: Testes de paridade (opcional - roda em device farm)
+  parity-test:
+    name: Parity Validation (Manual)
+    runs-on: ubuntu-latest
+    needs: build-release
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_type == 'release'
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: artifacts/
+
+      - name: Run parity validator
+        run: |
+          python3 tools/parity_validator.py --demo
+          echo "Parity validation completed (demo mode)"
+
+  # Job 5: Notificar conclusão
+  notify:
+    name: Notify Completion
+    runs-on: ubuntu-latest
+    needs: [build-debug, build-release]
+    if: always()
+    steps:
+      - name: Status check
+        run: |
+          if [ "${{ needs.build-debug.result }}" == "success" ] && [ "${{ needs.build-release.result }}" == "success" ]; then
+            echo "✅ All builds successful!"
+          else
+            echo "❌ Some builds failed"
+            exit 1
+          fi
+
+      - name: Comment on PR (se PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '🤖 **Build Results**\n\n✅ Debug APK: ${{ needs.build-debug.result }}\n✅ Release APK/AAB: ${{ needs.build-release.result }}\n\nArtifacts available for 30 days (debug) / 90 days (release).'
+            })

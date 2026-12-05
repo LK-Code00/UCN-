@@ -1,0 +1,88 @@
+[gd_scene load_steps=4 format=3 uid://b8k9m2n1p3q6]
+
+[ext_resource type="Script" path="res://src/scenes/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="2"]
+[ext_resource type="Shader" id="Shader_3"]
+shader_type = canvas_item
+render_mode = unshaded
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+uniform float time;
+uniform float scanline_intensity : hint_range(0, 1) = 0.2;
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec4 color = texture(screen_texture, uv);
+	float scanlines = sin(uv.y * 720.0 + time * 30.0) * scanline_intensity;
+	color.rgb -= scanlines;
+	COLOR = color;
+}
+
+[sub_resource type="Material" id="Material_4"]
+shader = SubResource("Shader_3")
+
+[node name="MainMenu" type="Node2D"]
+canvas_item/material = SubResource("Material_4")
+script = ExtResource("1")
+
+[node name="Background" type="AnimatedSprite2D" parent="."]
+frames = ExtResource("res://assets/sprites/menu/main_background.tres")
+animation = "idle"
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Logo" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/menu/logo.png")
+position = Vector2(640, 150)
+z_index = 10
+scale = Vector2(1, 1)
+
+[node name="MenuContainer" type="VBoxContainer" parent="."]
+position = Vector2(640, 350)
+z_index = 20
+alignment = 1
+
+[node name="BtnNewGame" type="TextureButton" parent="MenuContainer"]
+text = "NEW GAME"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnContinue" type="TextureButton" parent="MenuContainer"]
+text = "CONTINUE"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnCustomNight" type="TextureButton" parent="MenuContainer"]
+text = "CUSTOM NIGHT"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnShop" type="TextureButton" parent="MenuContainer"]
+text = "SHOP"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnAchievements" type="TextureButton" parent="MenuContainer"]
+text = "ACHIEVEMENTS"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnOptions" type="TextureButton" parent="MenuContainer"]
+text = "OPTIONS"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="BtnQuit" type="TextureButton" parent="MenuContainer"]
+text = "QUIT"
+custom_minimum_size = Vector2(400, 80)
+theme_override_font_sizes/font_size = 32
+
+[node name="VersionLabel" type="Label" parent="."]
+text = "UCN Plus V.2.1.3 - Android Port"
+position = Vector2(640, 700)
+z_index = 20
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+add_theme_color_override("font_color", Color(0.5, 0.5, 0.5, 1))
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("2")

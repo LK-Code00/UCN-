@@ -1,0 +1,172 @@
+[gd_scene load_steps=5 format=3 uid://b8k9m2n1p3q4]
+
+[ext_resource type="Script" path="res://src/actors/office_systems.gd" id="1"]
+[ext_resource type="Script" path="res://src/actors/camera_system.gd" id="2"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="3"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="4"]
+
+[sub_resource type="Shader" id="Shader_5"]
+shader_type = canvas_item
+render_mode = unshaded
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+uniform float time : hint_range(0, 100);
+uniform float scanline_intensity : hint_range(0, 1) = 0.3;
+uniform float vignette_intensity : hint_range(0, 1) = 0.5;
+uniform float noise_intensity : hint_range(0, 1) = 0.05;
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec4 color = texture(screen_texture, uv);
+	
+	// Scanlines
+	float scanlines = sin(uv.y * 1080.0 + time * 50.0) * scanline_intensity;
+	color.rgb -= scanlines;
+	
+	// Vignette
+	float dist = distance(uv, vec2(0.5));
+	float vignette = 1.0 - smoothstep(0.3, 0.7, dist) * vignette_intensity;
+	color.rgb *= vignette;
+	
+	// Noise
+	float noise = hash(uv * 100.0 + time) * noise_intensity;
+	color.rgb += noise;
+	
+	COLOR = color;
+}
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+[sub_resource type="Material" id="Material_6"]
+shader = SubResource("Shader_5")
+
+[node name="Office" type="Node2D"]
+canvas_item/material = SubResource("Material_6")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/office/background.png")
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Doors" type="Node2D" parent="."]
+z_index = 10
+
+[node name="DoorLeft" type="AnimatedSprite2D" parent="Doors"]
+frames = ExtResource("res://assets/sprites/office/doors.tres")
+animation = "left_closed"
+position = Vector2(100, 360)
+scale = Vector2(1, 1)
+z_index = 11
+
+[node name="DoorRight" type="AnimatedSprite2D" parent="Doors"]
+frames = ExtResource("res://assets/sprites/office/doors.tres")
+animation = "right_closed"
+position = Vector2(1180, 360)
+scale = Vector2(1, 1)
+z_index = 11
+flip_h = true
+
+[node name="DoorLeftLight" type="Sprite2D" parent="Doors"]
+texture = ExtResource("res://assets/sprites/office/door_light.png")
+position = Vector2(100, 200)
+visible = false
+z_index = 12
+modulate = Color(1, 0, 0, 1)  # Vermelho = fechada
+
+[node name="DoorRightLight" type="Sprite2D" parent="Doors"]
+texture = ExtResource("res://assets/sprites/office/door_light.png")
+position = Vector2(1180, 200)
+visible = false
+z_index = 12
+modulate = Color(1, 0, 0, 1)
+
+[node name="Ducts" type="Node2D" parent="."]
+z_index = 10
+
+[node name="DuctLeft" type="Node2D" parent="Ducts"]
+position = Vector2(100, 500)
+
+[node name="DuctLeftLight" type="Sprite2D" parent="Ducts/DuctLeft"]
+texture = ExtResource("res://assets/sprites/office/duct_light.png")
+position = Vector2(0, 0)
+visible = false
+z_index = 12
+
+[node name="DuctLeftAnimatronic" type="AnimatedSprite2D" parent="Ducts/DuctLeft"]
+frames = ExtResource("res://assets/sprites/animatronics/duct_animatronic.tres")
+animation = "idle"
+visible = false
+z_index = 13
+
+[node name="DuctRight" type="Node2D" parent="Ducts"]
+position = Vector2(1180, 500)
+
+[node name="DuctRightLight" type="Sprite2D" parent="Ducts/DuctRight"]
+texture = ExtResource("res://assets/sprites/office/duct_light.png")
+position = Vector2(0, 0)
+visible = false
+z_index = 12
+
+[node name="DuctRightAnimatronic" type="AnimatedSprite2D" parent="Ducts/DuctRight"]
+frames = ExtResource("res://assets/sprites/animatronics/duct_animatronic.tres")
+animation = "idle"
+visible = false
+z_index = 13
+flip_h = true
+
+[node name="MonitorButton" type="TextureButton" parent="."]
+texture_normal = ExtResource("res://assets/sprites/ui/monitor_button.png")
+position = Vector2(640, 600)
+z_index = 20
+
+[node name="PowerMeter" type="ProgressBar" parent="."]
+position = Vector2(50, 50)
+size = Vector2(200, 30)
+z_index = 30
+min_value = 0
+max_value = 100
+value = 100
+
+[node name="HourDisplay" type="Label" parent="."]
+text = "12 AM"
+position = Vector2(640, 30)
+z_index = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+
+[node name="NightDisplay" type="Label" parent="."]
+text = "Night 1"
+position = Vector2(640, 60)
+z_index = 30
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+
+[node name="DifficultyDisplay" type="Label" parent="."]
+text = "Difficulty: 0/20"
+position = Vector2(640, 90)
+z_index = 30
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 100
+script = ExtResource("3")
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("4")
+
+[node name="OfficeSystems" type="Node" parent="."]
+script = ExtResource("1")
+
+[node name="CameraSystem" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="JumpscareOverlay" type="ColorRect" parent="."]
+color = Color(0, 0, 0, 0)
+rect_min_size = Vector2(1280, 720)
+visible = false
+z_index = 1000
+mouse_filter = 0

@@ -1,0 +1,71 @@
+extends RefCounted
+
+## Bonnie - IA Específica
+## Padrão: Standard, agressivo, porta esquerda
+
+class_name BonnieAI
+
+@staticmethod
+func make_decision(instance: AnimatronicInstance, office: OfficeSystems, cameras: CameraSystem) -> void:
+	var data = instance.data
+	var rng = instance.rng
+	var loc = instance.current_location
+	
+	# Bonnie é mais ativo no início da noite
+	var hour_mod = 1.0 + (GameManager.current_hour * 0.1)
+	
+	if loc == "door_left" or loc == "door_right":
+		instance.times_attacked += 1
+		var side = 0 if loc == "door_left" else 1
+		var blocked = office.is_door_closed(side)
+		
+		if blocked:
+			instance.state = AnimatronicManager.AnimatronicState.AT_DOOR_LEFT if side == 0 else AnimatronicManager.AnimatronicState.AT_DOOR_RIGHT
+			instance.next_decision_time = rng.randf_range(2.0, 5.0) * hour_mod
+			instance.times_blocked += 1
+		else:
+			instance.state = AnimatronicManager.AnimatronicState.JUMPSCARING
+			instance.jumpscare_triggered = true
+			AnimatronicManager.animatronic_jumpscare.emit(instance.character_id)
+		return
+	
+	var next_cam = _get_next_camera(instance)
+	if next_cam:
+		instance.current_location = next_cam
+		instance.state = AnimatronicManager.AnimatronicState.MOVING
+		instance.times_moved += 1
+		cameras.set_animatronic_at_camera(instance.character_id, next_cam)
+		AnimatronicManager.animatronic_moved.emit(instance.character_id, loc, next_cam)
+	else:
+		instance.current_location = "door_left"
+		instance.state = AnimatronicManager.AnimatronicState.MOVING
+		AnimatronicManager.animatronic_moved.emit(instance.character_id, loc, "door_left")
+
+@staticmethod
+func _get_next_camera(instance: AnimatronicInstance) -> String:
+	var path = instance.data.camera_path
+	var current = instance.current_location
+	
+	if path.is_empty():
+		return ""
+	
+	var idx = path.find(current)
+	if idx >= 0 and idx < path.size() - 1:
+		return path[idx + 1]
+	elif idx == path.size() - 1:
+		return ""
+	
+	return path[0]
+
+@staticmethod
+func get_power_out_reaction() -> String:
+	return "immediate_jumpscare"
+
+@staticmethod
+func get_jumpscare_properties() -> Dictionary:
+	return {
+		"duration": 2.0,
+		"shake_intensity": 1.0,
+		"zoom": true,
+		"sound": "bonnie_jumpscare"
+	}

@@ -1,0 +1,66 @@
+; Engine configuration file for UCN Plus Port
+; Godot 4.3+
+
+[application]
+config/name="UCN Plus"
+config/description="Ultimate Custom Night Plus - Android Port"
+config/icon="res://assets/sprites/icon.png"
+run/main_scene="res://src/scenes/main_menu.tscn"
+config/features=PackStringArray("mobile", "touchscreen")
+config/auto_quit="false"
+config/quit_on_go_back="false"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/size/borderless=false
+window/size/fullscreen=false
+window/size/always_on_top=false
+window/per_pixel_transparency/allowed=false
+window/per_pixel_transparency/enabled=false
+rendering/vsync_mode=1
+rendering/max_frame_rate=60
+
+[rendering]
+rendering_method="gl_compatibility"
+rendering/quality/filters/anisotropic_filter_level=2
+rendering/quality/depth/prepass/enable=false
+rendering/quality/2d/batching/max_join_item_commands=500
+rendering/quality/2d/batching/use_batching=true
+rendering/quality/2d/batching/single_rect_fallback=true
+rendering/quality/2d/canvas_textures/max_size=2048
+rendering/quality/2d/canvas_textures/keep_original=true
+rendering/threads/thread_model=1
+
+[physics]
+common/physics_ticks_per_second=60
+
+[audio]
+general/default_bus_layout="res://audio/bus_layout.tres"
+general/mix_rate=44100
+general/output_latency=50
+
+[input]
+devices/pointing/touchscreen/emulate_mouse_from_touch=true
+devices/pointing/touchscreen/emulate_touch_from_mouse=false
+
+[autoload]
+GameManager="*res://src/autoloads/GameManager.gd"
+AudioManager="*res://src/autoloads/AudioManager.gd"
+SaveSystem="*res://src/autoloads/SaveSystem.gd"
+InputManager="*res://src/autoloads/InputManager.gd"
+AssetManager="*res://src/autoloads/AssetManager.gd"
+RNGManager="*res://src/autoloads/RNGManager.gd"
+AnimatronicManager="*res://src/autoloads/AnimatronicManager.gd"
+
+[locale]
+locale/fallback="en"
+locale/test="pt"
+
+[project]
+settings/input_devices="{}"
+settings/input_map="{}"
+
+[plugins]
+; No plugins for now

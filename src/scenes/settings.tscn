@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3 uid://b8k9m2n1p3qb]
+
+[ext_resource type="Script" path="res://src/scenes/settings.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="2"]
+
+[node name="Settings" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/menu/settings_background.png")
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Title" type="Label" parent="."]
+text = "OPTIONS"
+position = Vector2(640, 40)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+
+[node name="CategoryTabs" type="TabContainer" parent="."]
+position = Vector2(50, 90)
+size = Vector2(1180, 550)
+z_index = 10
+
+[node name="GraphicsTab" type="VBoxContainer" parent="CategoryTabs"]
+title = "GRAPHICS"
+
+[node name="GraphicsScroll" type="ScrollContainer" parent="GraphicsTab"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GraphicsContent" type="VBoxContainer" parent="GraphicsTab/GraphicsScroll"]
+
+[node name="AudioTab" type="VBoxContainer" parent="CategoryTabs"]
+title = "AUDIO"
+
+[node name="AudioScroll" type="ScrollContainer" parent="AudioTab"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="AudioContent" type="VBoxContainer" parent="AudioTab/AudioScroll"]
+
+[node name="ControlsTab" type="VBoxContainer" parent="CategoryTabs"]
+title = "CONTROLS"
+
+[node name="ControlsScroll" type="ScrollContainer" parent="ControlsTab"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ControlsContent" type="VBoxContainer" parent="ControlsTab/ControlsScroll"]
+
+[node name="GameplayTab" type="VBoxContainer" parent="CategoryTabs"]
+title = "GAMEPLAY"
+
+[node name="GameplayScroll" type="ScrollContainer" parent="GameplayTab"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GameplayContent" type="VBoxContainer" parent="GameplayTab/GameplayScroll"]
+
+[node name="AccessibilityTab" type="VBoxContainer" parent="CategoryTabs"]
+title = "ACCESSIBILITY"
+
+[node name="AccessibilityScroll" type="ScrollContainer" parent="AccessibilityTab"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="AccessibilityContent" type="VBoxContainer" parent="AccessibilityTab/AccessibilityScroll"]
+
+[node name="BottomBar" type="HBoxContainer" parent="."]
+position = Vector2(50, 660)
+size = Vector2(1180, 60)
+z_index = 10
+
+[node name="BtnBack" type="TextureButton" parent="BottomBar"]
+text = "BACK"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="BtnDefaults" type="TextureButton" parent="BottomBar"]
+text = "DEFAULTS"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("2")

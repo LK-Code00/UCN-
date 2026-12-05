@@ -1,0 +1,84 @@
+[gd_scene load_steps=3 format=3 uid://b8k9m2n1p3q8]
+
+[ext_resource type="Script" path="res://src/scenes/shop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/ui/virtual_buttons.tscn" id="2"]
+
+[node name="Shop" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("res://assets/sprites/menu/shop_background.png")
+position = Vector2(640, 360)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Title" type="Label" parent="."]
+text = "PRIZE CORNER"
+position = Vector2(640, 40)
+z_index = 10
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+
+[node name="CoinsDisplay" type="HBoxContainer" parent="."]
+position = Vector2(50, 40)
+z_index = 10
+
+[node name="CoinIcon" type="TextureRect" parent="CoinsDisplay"]
+texture = ExtResource("res://assets/sprites/ui/fazcoin.png")
+custom_minimum_size = Vector2(32, 32)
+stretch_mode = 2
+
+[node name="CoinsLabel" type="Label" parent="CoinsDisplay"]
+text = "0"
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+
+[node name="CategoryTabs" type="TabContainer" parent="."]
+position = Vector2(50, 90)
+size = Vector2(1180, 550)
+z_index = 10
+tab_align = 0
+
+[node name="OfficeSkinsTab" type="ScrollContainer" parent="CategoryTabs"]
+title = "OFFICE SKINS"
+
+[node name="OfficeSkinsGrid" type="GridContainer" parent="OfficeSkinsTab"]
+columns = 4
+cell_size = Vector2(280, 280)
+
+[node name="CharSkinsTab" type="ScrollContainer" parent="CategoryTabs"]
+title = "CHARACTER SKINS"
+
+[node name="CharSkinsGrid" type="GridContainer" parent="CharSkinsTab"]
+columns = 4
+cell_size = Vector2(280, 280)
+
+[node name="CutscenesTab" type="ScrollContainer" parent="CategoryTabs"]
+title = "CUTSCENES"
+
+[node name="CutscenesList" type="VBoxContainer" parent="CutscenesTab"]
+
+[node name="MusicTab" type="ScrollContainer" parent="CategoryTabs"]
+title = "MUSIC"
+
+[node name="MusicList" type="VBoxContainer" parent="MusicTab"]
+
+[node name="ExtrasTab" type="ScrollContainer" parent="CategoryTabs"]
+title = "EXTRAS"
+
+[node name="ExtrasGrid" type="GridContainer" parent="ExtrasTab"]
+columns = 4
+cell_size = Vector2(280, 280)
+
+[node name="BottomBar" type="HBoxContainer" parent="."]
+position = Vector2(50, 660)
+size = Vector2(1180, 60)
+z_index = 10
+
+[node name="BtnBack" type="TextureButton" parent="BottomBar"]
+text = "BACK"
+custom_minimum_size = Vector2(150, 50)
+theme_override_font_sizes/font_size = 20
+
+[node name="VirtualButtons" parent="."]
+instance = ExtResource("2")
