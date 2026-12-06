@@ -28,9 +28,14 @@ jobs:
   validate:
     name: Validate Code
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./UCN-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          path: UCN-
 
       - name: Validate GDScript syntax
         uses: actions/setup-python@v5
@@ -64,9 +69,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: validate
     if: github.event_name != 'release' || github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == 'both'
+    defaults:
+      run:
+        working-directory: ./UCN-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          path: UCN-
 
       - name: Setup Godot
         uses: firebelley/godot-export@v5
@@ -91,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: debug-apk
-          path: build/*_Debug.apk
+          path: UCN-/build/*_Debug.apk
           retention-days: 30
 
   # Job 3: Build Release APK/AAB
@@ -102,9 +112,14 @@ jobs:
     if: github.event_name == 'release' || github.event.inputs.build_type == 'release' || github.event.inputs.build_type == 'both'
     permissions:
       contents: write  # Para criar release
+    defaults:
+      run:
+        working-directory: ./UCN-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          path: UCN-
 
       - name: Setup Godot
         uses: firebelley/godot-export@v5
@@ -183,8 +198,8 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            build/${{ env.PROJECT_NAME }}_Release.apk
-            build/${{ env.PROJECT_NAME }}_Release.aab
+            UCN-/build/${{ env.PROJECT_NAME }}_Release.apk
+            UCN-/build/${{ env.PROJECT_NAME }}_Release.aab
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -194,8 +209,8 @@ jobs:
         with:
           name: release-build
           path: |
-            build/${{ env.PROJECT_NAME }}_Release.apk
-            build/${{ env.PROJECT_NAME }}_Release.aab
+            UCN-/build/${{ env.PROJECT_NAME }}_Release.apk
+            UCN-/build/${{ env.PROJECT_NAME }}_Release.aab
           retention-days: 90
 
   # Job 4: Testes de paridade (opcional - roda em device farm)
@@ -204,6 +219,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-release
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_type == 'release'
+    defaults:
+      run:
+        working-directory: ./UCN-
     steps:
       - name: Download release artifacts
         uses: actions/download-artifact@v4
