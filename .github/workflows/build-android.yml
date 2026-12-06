@@ -24,13 +24,21 @@ env:
   EXPORT_NAME: "Android Release"
 
 jobs:
-  # Job 1: Validar código e estrutura
   validate:
     name: Validate Code
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Debug - List workspace
+        run: |
+          echo "=== WORKSPACE ==="
+          pwd
+          ls -la
+          echo "=== GITHUB_WORKSPACE ==="
+          echo $GITHUB_WORKSPACE
+          ls -la $GITHUB_WORKSPACE
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -58,7 +66,6 @@ jobs:
           test -f assets/data/achievements.tres
           test -f assets/data/endings.tres
 
-  # Job 2: Build Debug APK
   build-debug:
     name: Build Debug APK
     runs-on: ubuntu-latest
@@ -94,7 +101,6 @@ jobs:
           path: build/*_Debug.apk
           retention-days: 30
 
-  # Job 3: Build Release APK/AAB
   build-release:
     name: Build Release APK & AAB
     runs-on: ubuntu-latest
@@ -193,7 +199,6 @@ jobs:
             build/${{ env.PROJECT_NAME }}_Release.aab
           retention-days: 90
 
-  # Job 4: Testes de paridade (opcional)
   parity-test:
     name: Parity Validation (Manual)
     runs-on: ubuntu-latest
@@ -211,7 +216,6 @@ jobs:
           python3 tools/parity_validator.py --demo
           echo "Parity validation completed (demo mode)"
 
-  # Job 5: Notificar conclusão
   notify:
     name: Notify Completion
     runs-on: ubuntu-latest
